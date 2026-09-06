@@ -51,18 +51,34 @@ class BaseModel(ABC):
 
     @staticmethod
     def load_audio_waveform(
-        audio_path: str, target_sr: int = 16000
+        audio_path: str, target_sr: int = 16000, gain_db: float = 2.0
     ) -> Tuple[np.ndarray, int]:
-        """Loads audio from disk, resamples to target_sr, converts to mono, and returns numpy array."""
+        """Loads preprocessed audio from disk, applies +2 dB gain adjustment, and returns numpy array."""
         try:
-            import torchaudio
-            waveform, sr = torchaudio.load(audio_path)
-            if sr != target_sr:
-                resampler = torchaudio.transforms.Resample(orig_freq=sr, new_freq=target_sr)
-                waveform = resampler(waveform)
-                sr = target_sr
-            if waveform.shape[0] > 1:
-                waveform = waveform.mean(dim=0, keepdim=True)
-            return waveform.squeeze().cpu().numpy(), sr
+            try:
+                import torchaudio
+                waveform_tensor, sr = torchaudio.load(audio_path)
+                waveform = waveform_tensor.squeeze().cpu().numpy()
+            except Exception:
+                from scipy.io import wavfile
+                sr, data = wavfile.read(audio_path)
+                if data.dtype == np.int16:
+                    waveform = data.astype(np.float32) / 32768.0
+                elif data.dtype == np.int32:
+                    waveform = data.astype(np.float32) / 2147483648.0
+                elif data.dtype == np.uint8:
+                    waveform = (data.astype(np.float32) - 128.0) / 128.0
+                else:
+                    waveform = data.astype(np.float32)
+
+            if waveform.ndim > 1:
+                waveform = waveform.mean(axis=0 if waveform.shape[0] < waveform.shape[1] else -1)
+
+            # Apply +2 dB gain: 10^(2/20) ≈ 1.2589254
+            if gain_db != 0.0:
+                gain_linear = 10.0 ** (gain_db / 20.0)
+                waveform = np.clip(waveform * gain_linear, -1.0, 1.0)
+
+            return waveform.squeeze(), sr
         except Exception as e:
             raise RuntimeError(f"Failed loading audio file '{audio_path}': {e}") from e

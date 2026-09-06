@@ -97,12 +97,12 @@ pip install -r requirements.txt
 Download and extract datasets using provided acquisition modules:
 ```bash
 # Acquisition
-bash src/data_acquisition/meld/meld.sh
-bash src/data_acquisition/iemocap/iemocap.sh
+bash python3 -m src.data_acquistion.meld.meld
+For iemocap, you will need to ask for a download link in the official website
 
 # Audio normalization (16kHz mono) and split preparation
-python -m src.preprocessing.preprocess_meld
-python -m src.preprocessing.preprocess_iemocap
+python3 -m src.preprocessing.preprocess_meld
+python3 -m src.preprocessing.preprocess_iemocap
 ```
 
 ### 3. Running Experiments
@@ -111,13 +111,13 @@ Execute experiment matrices directly using the inference runner:
 
 ```bash
 # Dry run: preview resolved experiment matrix without execution
-python -m src.inference.runner --dry-run
+python3 -m src.inference.runner --dry-run
 
 # Run the full main benchmark suite
-python -m src.inference.runner --group main
+python3 -m src.inference.runner --group main
 
 # Run quantization ablations on MELD only
-python -m src.inference.runner --group quantization --filter-dataset meld
+python3 -m src.inference.runner --group quantization --filter-dataset meld
 ```
 
 ### 4. Evaluation & Results

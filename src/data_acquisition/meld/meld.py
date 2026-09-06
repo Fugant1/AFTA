@@ -13,7 +13,7 @@ from typing import Optional
 
 def run_meld_script(script_path: Optional[Path] = None,
 					cwd: Optional[Path] = None,
-					capture_output: bool = True) -> subprocess.CompletedProcess:
+					capture_output: bool = False) -> subprocess.CompletedProcess:
 	"""Run the `meld.sh` script.
 
 	Args:

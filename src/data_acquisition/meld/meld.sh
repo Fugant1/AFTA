@@ -2,7 +2,9 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DEST_DIR="$SCRIPT_DIR"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+DEST_DIR="$PROJECT_ROOT/data/MELD"
+mkdir -p "$DEST_DIR"
 ARCHIVE="$DEST_DIR/MELD.Raw.tar.gz"
 URL="https://web.eecs.umich.edu/~mihalcea/downloads/MELD.Raw.tar.gz"
 

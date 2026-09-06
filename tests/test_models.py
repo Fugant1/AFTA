@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -184,6 +185,33 @@ class TestModelsVLLM(unittest.TestCase):
         self.assertIn("<sound>", vllm_input["prompt"])
         self.assertIn("audio", vllm_input["multi_modal_data"])
 
+    def test_base_model_load_audio_waveform_gain_2db(self):
+        import tempfile
+        from scipy.io import wavfile
+        import numpy as np
+
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            tmp_path = tmp.name
+
+        try:
+            sr = 16000
+            t = np.linspace(0, 1, sr)
+            orig_wave = (np.sin(2 * np.pi * 440 * t) * 10000).astype(np.int16)
+            wavfile.write(tmp_path, sr, orig_wave)
+
+            waveform, loaded_sr = BaseModel.load_audio_waveform(tmp_path, target_sr=16000)
+            self.assertEqual(loaded_sr, 16000)
+            self.assertIsInstance(waveform, np.ndarray)
+
+            # Expected amplitude boosted by +2 dB: factor = 10^(2/20) ≈ 1.2589254
+            expected_gain = 10.0 ** (2.0 / 20.0)
+            expected_peak = (10000.0 / 32768.0) * expected_gain
+            self.assertAlmostEqual(float(np.max(waveform)), expected_peak, places=3)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+
 
 if __name__ == "__main__":
     unittest.main()
+

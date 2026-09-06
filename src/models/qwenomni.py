@@ -7,7 +7,7 @@ from src.models.base import BaseModel, GenerationResult
 
 class QwenOmni(BaseModel):
     """
-    End-to-End Large Audio-Language Model (Qwen2-Audio / Qwen-Omni)
+    End-to-End Large MultiModal-Language Model (Qwen-Omni)
     using vLLM's native multimodal audio engine.
     """
 
@@ -34,7 +34,7 @@ class QwenOmni(BaseModel):
                 "Install it via 'pip install vllm'."
             ) from e
 
-        model_id = self.model_config.get("pretrained", "Qwen/Qwen2-Audio-7B-Instruct")
+        model_id = self.model_config.get("pretrained", "Qwen/Qwen2.5-Omni-7B")
         quant_type = self._resolve_quantization()
         gpu_util = float(self.model_config.get("gpu_memory_utilization", 0.85))
         max_model_len = int(self.model_config.get("max_model_len", 4096))
