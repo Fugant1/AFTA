@@ -8,5 +8,5 @@ class Prompting:
         self.output_format = prompt_config.get("output", "")
 
     @abstractmethod
-    def build(self):
-        pass
+    def build(self, *args, **kwargs):
+        pass

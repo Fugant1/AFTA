@@ -2,8 +2,8 @@ import argparse
 import json
 from pathlib import Path
 
-import models
-import prompting
+from src.models import build_model
+from src.prompting import build_prompting
 from src.tracking import Logger, get_logger
 from src.utils.config_loader import ExperimentConfigFactory
     
@@ -21,9 +21,9 @@ def run_single_experiment(cfg: dict) -> None:
         logger.info(f"Resolved configuration saved to {output_dir / 'resolved_config.json'}")
         logger.info(cfg["model"])
 
-        prompt = prompting.build_prompting(cfg["prompt"])
+        prompt = build_prompting(cfg["prompt"])
 
-        model = models.build_model(cfg["model"])
+        model = build_model(cfg["model"])
         model.load()
         
         # TODO: Pass cfg to your model inference pipeline and evaluation tracking

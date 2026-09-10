@@ -1,20 +1,23 @@
-from typing import Dict
+from typing import Any, Dict, Type
 
-from zero_shot import ZeroShotPrompting
-from cot import CoTPrompting
-from multi_turn import MultiTurnPrompting
-from cot import CoTJSONPrompting
+from src.prompting.base import Prompting
+from src.prompting.zero_shot import ZeroShotPrompting
+from src.prompting.cot import CoTPrompting, CoTJSONPrompting
+from src.prompting.multi_turn import MultiTurnPrompting
 
-dict = {
+PROMPT_REGISTRY: Dict[str, Type[Prompting]] = {
     "zero_shot": ZeroShotPrompting,
+    "zero-shot": ZeroShotPrompting,
     "cot": CoTPrompting,
-    "multi-turn": MultiTurnPrompting,
+    "cot_json": CoTJSONPrompting,
     "cot-json": CoTJSONPrompting,
+    "multi_turn": MultiTurnPrompting,
+    "multi-turn": MultiTurnPrompting,
 }
 
-def build_prompting(prompting_config: Dict):
+def build_prompting(prompting_config: Dict[str, Any]) -> Prompting:
     name = prompting_config.get("strategy")
-    prompting_cls = dict.get(name)
+    prompting_cls = PROMPT_REGISTRY.get(name)
     if not prompting_cls:
-        raise ValueError(f"Unknown prompting name '{name}'. Registered: {list(dict.keys())}")
-    return prompting_cls(prompting_config)
+        raise ValueError(f"Unknown prompting strategy '{name}'. Registered: {list(PROMPT_REGISTRY.keys())}")
+    return prompting_cls(prompting_config)
